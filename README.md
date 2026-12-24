@@ -1,4 +1,4 @@
-# Online Food Delivery System (OOAD semester project, Group 3)
+# Online Food Delivery System (OOAD semester project)
 Implements two use cases: UC-01 Place Order and UC-02 Accept or Reject Order (with rider assignment).
 
 Requires JDK 17+ and Maven.
