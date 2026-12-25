@@ -1,0 +1,41 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+hide footbox
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Sequence diagram: place order
+actor Customer
+participant ":PlaceOrderService" as P
+participant ":Cart" as C
+participant ":MenuItem" as I
+participant ":PaymentFactory" as F
+participant ":PaymentStrategy" as S
+participant ":OrderRepository" as R
+participant ":OrderEvents" as E
+Customer -> P : placeOrder(customer, address, method)
+activate P
+P -> C : isEmpty()
+P -> C : subtotal()
+P -> C : getItems()
+loop for each cart line
+  P -> I : isAvailable()
+I --> P : true or false
+end
+P -> F : create(method)
+F --> P : strategy
+P -> S : pay(subtotal + fee)
+alt payment accepted
+  S --> P : payment
+  create participant ":Order" as O
+  P -> O : new Order(...)
+  P -> R : save(order)
+  P -> C : clear()
+  P -> E : publish(order)
+  P --> Customer : order
+else payment failed or cash limit exceeded
+  S --> P : OrderException
+  P --> Customer : OrderException
+end
+deactivate P
+@enduml

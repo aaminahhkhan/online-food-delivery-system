@@ -1,0 +1,71 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Domain model
+hide methods
+hide circle
+left to right direction
+class Customer {
+  name
+  phone
+  email
+}
+class Cart
+class CartItem {
+  quantity
+}
+class MenuItem {
+  name
+  price
+  available
+}
+class Restaurant {
+  name
+  approved
+}
+class RestaurantManager {
+  name
+}
+class Order {
+  id
+  status
+  address
+  placedAt
+  deliveryFee
+}
+class OrderItem {
+  quantity
+  unitPrice
+}
+class Payment {
+  amount
+  method
+  status
+}
+class Rider {
+  name
+  online
+}
+class Rating {
+  stars
+  comment
+}
+class Administrator {
+  name
+}
+Customer "1" -- "1" Cart : owns
+Cart "1" *-- "0..*" CartItem
+CartItem "0..*" -- "1" MenuItem
+Restaurant "1" *-- "0..*" MenuItem : offers
+RestaurantManager "1" -- "1" Restaurant : manages
+Customer "1" -- "0..*" Order : places
+Order "0..*" -- "1" Restaurant : from
+Order "1" *-- "1..*" OrderItem
+OrderItem "0..*" -- "1" MenuItem
+Order "1" -- "1" Payment : paid by
+Rider "0..1" -- "0..*" Order : delivers
+Order "1" -- "0..1" Rating : receives
+Administrator "1" -- "0..*" Restaurant : approves
+@enduml

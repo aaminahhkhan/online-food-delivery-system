@@ -1,0 +1,36 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+hide footbox
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Sequence diagram: accept order and assign rider
+actor "Restaurant Manager" as M
+participant ":RestaurantOrderService" as K
+participant ":OrderRepository" as R
+participant "order : Order" as O
+participant ":RiderAssigner" as A
+participant ":Rider" as D
+participant ":OrderEvents" as E
+M -> K : accept(orderId)
+activate K
+K -> R : find(orderId)
+R --> K : order
+alt waiting 10 minutes or more
+  K -> O : moveTo(CANCELLED)
+  K --> M : OrderException "Order expired"
+  note over K : refund and publish as in the cancel diagram
+else in time
+  K -> O : moveTo(ACCEPTED)
+  K -> A : assign(order)
+  loop until a free rider is found or none are left
+    A -> D : isAvailable()
+  end
+  opt free rider found
+    A -> D : take(order)
+    A -> O : setRider(rider)
+  end
+  K -> E : publish(order)
+end
+deactivate K
+@enduml

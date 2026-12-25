@@ -1,0 +1,32 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+hide footbox
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Sequence diagram: cancel unanswered orders and refund
+participant "Timer" as T
+participant ":RestaurantOrderService" as K
+participant ":OrderRepository" as R
+participant "order : Order" as O
+participant ":PaymentFactory" as F
+participant ":PaymentStrategy" as S
+participant ":OrderEvents" as E
+T -> K : cancelExpired()
+activate K
+K -> R : all()
+R --> K : orders
+loop for each order
+  alt status PLACED and 10 minutes passed
+    K -> O : moveTo(CANCELLED)
+    K -> F : create(payment.method)
+    F --> K : strategy
+    K -> S : refund(payment)
+    K -> E : publish(order)
+  else otherwise
+    K -> K : leave unchanged
+  end
+end
+K --> T : number cancelled
+deactivate K
+@enduml

@@ -1,0 +1,25 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+hide footbox
+skinparam shadowing false
+skinparam defaultFontSize 13
+title SSD: UC-01 Place Order
+actor Customer
+participant ":System" as S
+participant "Payment Gateway" as G
+Customer -> S : checkout()
+activate S
+S --> Customer : items, subtotal, fee, total
+Customer -> S : placeOrder(address, method)
+alt method = ONLINE
+  S -> G : charge(total)
+  G --> S : success or failure
+end
+alt order accepted by rules
+  S --> Customer : order number, status Placed
+else rule broken or payment failed
+  S --> Customer : reason, cart kept
+end
+deactivate S
+@enduml

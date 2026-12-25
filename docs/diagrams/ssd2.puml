@@ -1,0 +1,23 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+hide footbox
+skinparam shadowing false
+skinparam defaultFontSize 13
+title SSD: UC-02 Accept or Reject Order
+actor "Restaurant Manager" as M
+participant ":System" as S
+actor Rider
+M -> S : viewOrder(orderId)
+activate S
+S --> M : order details
+alt accept
+  M -> S : accept(orderId)
+  S -> Rider : assignment(orderId)
+  S --> M : status Accepted
+else reject
+  M -> S : reject(orderId)
+  S --> M : status Rejected, refund result
+end
+deactivate S
+@enduml
