@@ -1,0 +1,21 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Package diagram
+package app
+package service
+package payment
+package notify
+package domain
+app ..> service
+app ..> payment
+app ..> notify
+app ..> domain
+service ..> domain
+service ..> payment
+service ..> notify
+payment ..> domain
+notify ..> domain
+@enduml

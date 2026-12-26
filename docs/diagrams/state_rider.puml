@@ -1,0 +1,12 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+title State machine: Rider
+[*] --> Offline
+Offline --> Available : go online
+Available --> Offline : go offline
+Available --> Busy : take(order)
+Busy --> Available : deliver or decline / release()
+@enduml

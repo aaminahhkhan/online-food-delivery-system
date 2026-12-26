@@ -1,0 +1,38 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Activity diagram: preparing and delivering
+|Restaurant|
+start
+:Open new order;
+if (Accept?) then (yes)
+  |System|
+  :Set Accepted, offer to a free rider;
+  |Rider|
+  :Receive the assignment;
+while (Declines?) is (yes)
+  |System|
+  :Free rider, offer to another;
+  |Rider|
+  :Receive the assignment;
+endwhile (no)
+:Accept the assignment;
+  |Restaurant|
+  :Cook and mark Ready;
+  |Rider|
+  :Collect food, mark Picked Up;
+  :Hand over, mark Delivered;
+  |System|
+  :Free the rider;
+  |Customer|
+  :Rate the order (optional);
+else (no)
+  |System|
+  :Set Rejected, refund if paid online;
+  |Customer|
+  :Receive notification;
+endif
+stop
+@enduml

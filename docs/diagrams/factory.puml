@@ -1,0 +1,23 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Factory pattern: creating a payment strategy
+skinparam classAttributeIconSize 0
+hide circle
+class PlaceOrderService
+class RestaurantOrderService
+class PaymentFactory {
+  +create(method): PaymentStrategy
+}
+interface PaymentStrategy
+class CashOnDeliveryPayment
+class OnlinePayment
+PlaceOrderService --> PaymentFactory
+RestaurantOrderService --> PaymentFactory
+PaymentFactory ..> CashOnDeliveryPayment : creates
+PaymentFactory ..> OnlinePayment : creates
+PaymentStrategy <|.. CashOnDeliveryPayment
+PaymentStrategy <|.. OnlinePayment
+@enduml

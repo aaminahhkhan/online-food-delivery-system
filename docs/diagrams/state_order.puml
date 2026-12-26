@@ -1,0 +1,17 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+title State machine: Order
+[*] --> Placed : place order
+Placed --> Accepted : accept [within 10 min]
+Placed --> Rejected : reject / refund
+Placed --> Cancelled : cancel or timeout / refund
+Accepted --> Ready : food prepared
+Ready --> PickedUp : rider collects
+PickedUp --> Delivered : handed over
+Delivered --> [*]
+Rejected --> [*]
+Cancelled --> [*]
+@enduml

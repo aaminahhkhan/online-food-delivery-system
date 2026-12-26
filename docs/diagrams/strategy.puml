@@ -1,0 +1,24 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Strategy pattern: payment methods
+skinparam classAttributeIconSize 0
+hide circle
+interface PaymentStrategy {
+  +pay(amount): Payment
+  +refund(p)
+}
+class CashOnDeliveryPayment
+class OnlinePayment
+interface PaymentGateway {
+  +charge(amount): boolean
+  +refund(amount): boolean
+}
+class SimulatedGateway
+PaymentStrategy <|.. CashOnDeliveryPayment
+PaymentStrategy <|.. OnlinePayment
+OnlinePayment --> PaymentGateway
+PaymentGateway <|.. SimulatedGateway
+@enduml

@@ -1,0 +1,116 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Design class diagram
+skinparam classAttributeIconSize 0
+hide circle
+class Customer {
+  -name: String
+  -phone: String
+  +getCart(): Cart
+}
+class Cart {
+  +{static} MAX_QUANTITY: int = 20
+  +add(r: Restaurant, i: MenuItem, qty: int): void
+  +remove(i: MenuItem): void
+  +subtotal(): int
+  +clear(): void
+}
+class CartItem <<record>> {
+  +item: MenuItem
+  +quantity: int
+  +lineTotal(): int
+}
+class Restaurant {
+  -name: String
+  +addItem(i: MenuItem): void
+  +getMenu(): List<MenuItem>
+}
+class MenuItem {
+  -name: String
+  -price: int
+  -available: boolean
+  +setAvailable(a: boolean): void
+}
+class Order {
+  -id: int
+  -address: String
+  -placedAt: Instant
+  -status: OrderStatus
+  +total(): int
+  +moveTo(next: OrderStatus): void
+}
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  READY
+  PICKED_UP
+  DELIVERED
+  +canMoveTo(n: OrderStatus): boolean
+}
+class Payment {
+  -amount: int
+  -method: PaymentMethod
+  -status: PaymentStatus
+}
+class Rider {
+  -name: String
+  -online: boolean
+  +isAvailable(): boolean
+  +take(o: Order): void
+  +release(): void
+}
+class PlaceOrderService {
+  +placeOrder(c: Customer, address: String, m: PaymentMethod): Order
+}
+class RestaurantOrderService {
+  +accept(id: int): void
+  +reject(id: int): void
+  +cancelExpired(): int
+}
+class RiderAssigner {
+  +register(r: Rider): void
+  +assign(o: Order): Optional<Rider>
+  +decline(o: Order): Optional<Rider>
+}
+class OrderRepository {
+  +nextId(): int
+  +save(o: Order): void
+  +find(id: int): Order
+  +all(): List<Order>
+}
+class PaymentFactory {
+  +create(m: PaymentMethod): PaymentStrategy
+}
+interface PaymentStrategy {
+  +pay(amount: int): Payment
+  +refund(p: Payment): void
+}
+class OrderEvents {
+  +subscribe(l: OrderListener): void
+  +publish(o: Order): void
+}
+Customer "1" *-- "1" Cart
+Cart "1" *-- "0..*" CartItem
+Restaurant "1" *-- "0..*" MenuItem
+CartItem --> MenuItem
+Order "1" *-- "1..*" CartItem
+Order --> "1" Customer
+Order --> "1" Restaurant
+Order --> "1" Payment
+Order --> "0..1" Rider
+Order --> OrderStatus
+PlaceOrderService --> OrderRepository
+PlaceOrderService --> PaymentFactory
+PlaceOrderService --> OrderEvents
+RestaurantOrderService --> OrderRepository
+RestaurantOrderService --> PaymentFactory
+RestaurantOrderService --> OrderEvents
+RestaurantOrderService --> RiderAssigner
+RiderAssigner o-- "0..*" Rider
+PaymentFactory ..> PaymentStrategy
+@enduml

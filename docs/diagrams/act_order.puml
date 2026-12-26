@@ -1,0 +1,27 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Activity diagram: placing an order
+|Customer|
+start
+:Fill cart and check out;
+:Enter address and choose payment;
+|System|
+if (Rules satisfied?) then (yes)
+  if (Payment accepted?) then (yes)
+    :Save order as Placed;
+    |Restaurant|
+    :Receive new order;
+  else (no)
+    |System|
+    :Report failure, keep cart;
+  endif
+else (no)
+  :Show the broken rule;
+endif
+|Customer|
+:See the result;
+stop
+@enduml

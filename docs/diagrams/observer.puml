@@ -1,0 +1,24 @@
+@startuml
+skinparam dpi 140
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 13
+title Observer pattern: order notifications
+skinparam classAttributeIconSize 0
+hide circle
+class OrderEvents {
+  -listeners: List<OrderListener>
+  +subscribe(l)
+  +publish(order)
+}
+interface OrderListener {
+  +onStatusChanged(order)
+}
+class ConsoleNotifier
+class PlaceOrderService
+class RestaurantOrderService
+PlaceOrderService --> OrderEvents : publishes
+RestaurantOrderService --> OrderEvents : publishes
+OrderEvents o-- "0..*" OrderListener
+OrderListener <|.. ConsoleNotifier
+@enduml
