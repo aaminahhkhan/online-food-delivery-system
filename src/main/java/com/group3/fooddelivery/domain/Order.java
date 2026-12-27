@@ -7,7 +7,7 @@ public class Order {
     private final int id;
     private final Customer customer;
     private final Restaurant restaurant;
-    private final List<CartItem> items;
+    private final List<OrderItem> items;
     private final int deliveryFee;
     private final String address;
     private final Instant placedAt;
@@ -20,13 +20,13 @@ public class Order {
         this.id = id;
         this.customer = customer;
         this.restaurant = restaurant;
-        this.items = List.copyOf(items);
+        this.items = items.stream().map(line -> new OrderItem(line.item(), line.quantity(), line.item().getPrice())).toList();
         this.deliveryFee = deliveryFee;
         this.address = address;
         this.payment = payment;
         this.placedAt = placedAt;
     }
-    public int total() { return items.stream().mapToInt(CartItem::lineTotal).sum() + deliveryFee; }
+    public int total() { return items.stream().mapToInt(OrderItem::lineTotal).sum() + deliveryFee; }
 
     public void moveTo(OrderStatus next) {
         if (!status.canMoveTo(next))
@@ -36,7 +36,7 @@ public class Order {
     public int getId() { return id; }
     public Customer getCustomer() { return customer; }
     public Restaurant getRestaurant() { return restaurant; }
-    public List<CartItem> getItems() { return items; }
+    public List<OrderItem> getItems() { return items; }
     public String getAddress() { return address; }
     public Instant getPlacedAt() { return placedAt; }
     public Payment getPayment() { return payment; }
@@ -44,3 +44,4 @@ public class Order {
     public Rider getRider() { return rider; }
     public void setRider(Rider rider) { this.rider = rider; }
 }
+
