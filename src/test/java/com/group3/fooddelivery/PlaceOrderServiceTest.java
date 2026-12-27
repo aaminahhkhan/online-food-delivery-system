@@ -35,4 +35,12 @@ public class PlaceOrderServiceTest {
         assertTrue(d.repository.all().isEmpty());
         assertFalse(d.customer.getCart().isEmpty());
     }
+    @Test public void ut17_orderTotalIsSumOfLineTotalsPlusDeliveryFee() {
+        d.customer.getCart().add(d.restaurant, d.meal, 2);
+        d.customer.getCart().add(d.restaurant, d.snack, 1);
+        Order order = d.ordering.placeOrder(d.customer, "Hostel 2", PaymentMethod.ONLINE);
+        int lineSum = order.getItems().stream().mapToInt(OrderItem::lineTotal).sum();
+        assertEquals(899, lineSum);
+        assertEquals(999, order.total());
+    }
 }

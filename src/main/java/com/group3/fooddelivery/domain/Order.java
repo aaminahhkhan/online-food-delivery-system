@@ -15,12 +15,12 @@ public class Order {
     private OrderStatus status = OrderStatus.PLACED;
     private Rider rider;
 
-    public Order(int id, Customer customer, Restaurant restaurant, List<CartItem> items,
+    public Order(int id, Customer customer, Restaurant restaurant, List<OrderItem> items,
                  int deliveryFee, String address, Payment payment, Instant placedAt) {
         this.id = id;
         this.customer = customer;
         this.restaurant = restaurant;
-        this.items = items.stream().map(line -> new OrderItem(line.item(), line.quantity(), line.item().getPrice())).toList();
+        this.items = List.copyOf(items);
         this.deliveryFee = deliveryFee;
         this.address = address;
         this.payment = payment;

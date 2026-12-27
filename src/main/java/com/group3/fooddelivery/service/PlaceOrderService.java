@@ -4,6 +4,7 @@ import com.group3.fooddelivery.domain.*;
 import com.group3.fooddelivery.notify.OrderEvents;
 import com.group3.fooddelivery.payment.PaymentFactory;
 import java.time.Clock;
+import java.util.List;
 
 /** UC-01 Place Order. */
 public class PlaceOrderService {
@@ -35,8 +36,9 @@ public class PlaceOrderService {
                 throw new OrderException(line.item().getName() + " is not available");
 
         Payment payment = payments.create(method).pay(cart.subtotal() + DELIVERY_FEE);
+        List<OrderItem> items = cart.getItems().stream().map(OrderItem::from).toList();
         Order order = new Order(repository.nextId(), customer, cart.getRestaurant(),
-                cart.getItems(), DELIVERY_FEE, address, payment, clock.instant());
+                items, DELIVERY_FEE, address, payment, clock.instant());
         repository.save(order);
         cart.clear();
         events.publish(order);
