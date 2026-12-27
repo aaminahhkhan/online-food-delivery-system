@@ -25,7 +25,7 @@ public class Main {
         MenuItem drink = new MenuItem("Soft Drink", 100);
         restaurant.addItem(biryani);
         restaurant.addItem(drink);
-        Customer customer = new Customer("Sara", "0300-0000000");
+        Customer customer = new Customer("Sara", "0300-0000000", "sara@example.com");
 
         System.out.println("1. Order below the minimum");
         customer.getCart().add(restaurant, drink, 1);
@@ -35,12 +35,15 @@ public class Main {
             System.out.println("  Refused: " + e.getMessage());
         }
 
-        System.out.println("2. Valid order, paid online, accepted");
+        System.out.println("2. Valid order, paid online, accepted and delivered");
         customer.getCart().add(restaurant, biryani, 2);
         Order first = ordering.placeOrder(customer, "Hostel 2", PaymentMethod.ONLINE);
         System.out.println("  Total: Rs. " + first.total());
         kitchen.accept(first.getId());
         System.out.println("  Rider: " + first.getRider().getName());
+        kitchen.updateStatus(first.getId(), OrderStatus.READY);
+        kitchen.updateStatus(first.getId(), OrderStatus.PICKED_UP);
+        kitchen.updateStatus(first.getId(), OrderStatus.DELIVERED);
 
         System.out.println("3. Restaurant rejects, money is refunded");
         customer.getCart().add(restaurant, biryani, 1);

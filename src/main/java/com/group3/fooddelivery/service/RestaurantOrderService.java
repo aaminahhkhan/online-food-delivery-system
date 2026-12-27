@@ -32,12 +32,42 @@ public class RestaurantOrderService {
             throw new OrderException("Order expired");
         }
         order.moveTo(OrderStatus.ACCEPTED);
-        assigner.assign(order);
+        offer(order);
         events.publish(order);
     }
 
     public void reject(int orderId) {
         close(repository.find(orderId), OrderStatus.REJECTED);
+    }
+
+    /** The rider refuses: the order is offered to another rider (UC-04 4a). */
+    public void decline(int orderId) {
+        Order order = repository.find(orderId);
+        assigner.decline(order).ifPresent(rider -> events.publishAssignment(order));
+        assignWaiting();
+    }
+
+    /** Moves an accepted order on: READY, PICKED_UP, then DELIVERED (FR-18). */
+    public void updateStatus(int orderId, OrderStatus next) {
+        Order order = repository.find(orderId);
+        if (next != OrderStatus.READY && next != OrderStatus.PICKED_UP && next != OrderStatus.DELIVERED)
+            throw new OrderException("Use accept or reject instead");
+        if (next == OrderStatus.PICKED_UP && order.getRider() == null)
+            throw new OrderException("Order has no rider yet");
+        order.moveTo(next);
+        events.publish(order);
+        if (next == OrderStatus.DELIVERED) {
+            order.getRider().release();
+            assignWaiting();
+        }
+    }
+
+    /** Run regularly: offers waiting orders to free riders (UC-04 1a). */
+    public void assignWaiting() {
+        for (Order order : repository.all())
+            if (order.getRider() == null && (order.getStatus() == OrderStatus.ACCEPTED
+                    || order.getStatus() == OrderStatus.READY))
+                offer(order);
     }
 
     /** Run regularly: cancels orders the restaurant did not answer. */
@@ -50,6 +80,10 @@ public class RestaurantOrderService {
             }
         }
         return count;
+    }
+
+    private void offer(Order order) {
+        assigner.assign(order).ifPresent(rider -> events.publishAssignment(order));
     }
 
     private boolean isExpired(Order order) {

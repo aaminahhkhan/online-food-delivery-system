@@ -3,7 +3,10 @@ package com.group3.fooddelivery;
 import static org.junit.Assert.*;
 
 import com.group3.fooddelivery.domain.*;
+import com.group3.fooddelivery.notify.OrderListener;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.Test;
 
 public class RestaurantOrderServiceTest {
@@ -56,5 +59,30 @@ public class RestaurantOrderServiceTest {
         Order order = d.order(1, PaymentMethod.ONLINE);
         d.kitchen.accept(order.getId());
         assertThrows(OrderException.class, () -> d.kitchen.accept(order.getId()));
+    }
+    @Test public void ut17_waitingOrderGetsRiderAfterDelivery() {
+        Order first = d.order(1, PaymentMethod.ONLINE);
+        Order second = d.order(1, PaymentMethod.ONLINE);
+        d.kitchen.accept(first.getId());
+        d.kitchen.accept(second.getId());
+        assertNull(second.getRider());
+        d.kitchen.updateStatus(first.getId(), OrderStatus.READY);
+        d.kitchen.updateStatus(first.getId(), OrderStatus.PICKED_UP);
+        d.kitchen.updateStatus(first.getId(), OrderStatus.DELIVERED);
+        assertEquals(OrderStatus.DELIVERED, first.getStatus());
+        assertSame(d.rider, second.getRider());
+    }
+    @Test public void ut18_eachAssignedRiderIsNotified() {
+        Rider backup = new Rider("Hamza");
+        d.assigner.register(backup);
+        List<String> told = new ArrayList<>();
+        d.events.subscribe(new OrderListener() {
+            @Override public void onStatusChanged(Order order) { }
+            @Override public void onRiderAssigned(Order order) { told.add(order.getRider().getName()); }
+        });
+        Order order = d.order(1, PaymentMethod.ONLINE);
+        d.kitchen.accept(order.getId());
+        d.kitchen.decline(order.getId());
+        assertEquals(List.of("Bilal", "Hamza"), told);
     }
 }

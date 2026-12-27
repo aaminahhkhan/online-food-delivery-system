@@ -1,5 +1,6 @@
 @startuml
-skinparam dpi 140
+skinparam dpi 200
+skinparam defaultFontName Inter
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontSize 13
@@ -10,9 +11,11 @@ class OrderEvents {
   -listeners: List<OrderListener>
   +subscribe(l)
   +publish(order)
+  +publishAssignment(order)
 }
 interface OrderListener {
   +onStatusChanged(order)
+  +onRiderAssigned(order)
 }
 class ConsoleNotifier
 class PlaceOrderService

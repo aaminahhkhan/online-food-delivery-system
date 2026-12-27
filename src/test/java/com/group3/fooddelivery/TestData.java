@@ -34,7 +34,7 @@ class TestData {
     final Restaurant restaurant = new Restaurant("Cafe");
     final MenuItem meal = new MenuItem("Meal", 300);
     final MenuItem snack = new MenuItem("Snack", 299);
-    final Customer customer = new Customer("Sara", "0300");
+    final Customer customer = new Customer("Sara", "0300", "sara@example.com");
     final Rider rider = new Rider("Bilal");
 
     TestData() {

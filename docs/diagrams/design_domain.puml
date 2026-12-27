@@ -1,0 +1,91 @@
+@startuml
+skinparam dpi 200
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Inter
+skinparam defaultFontSize 13
+title Design class diagram: domain classes
+skinparam classAttributeIconSize 0
+hide circle
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 40
+class Customer {
+  -name: String
+  -phone: String
+  -email: String
+  +getCart(): Cart
+}
+class Cart {
+  +{static} MAX_QUANTITY: int = 20
+  +add(r: Restaurant, i: MenuItem, qty: int): void
+  +remove(i: MenuItem): void
+  +subtotal(): int
+  +clear(): void
+}
+class CartItem <<record>> {
+  +item: MenuItem
+  +quantity: int
+  +lineTotal(): int
+}
+class Restaurant {
+  -name: String
+  +addItem(i: MenuItem): void
+  +getMenu(): List<MenuItem>
+}
+class MenuItem {
+  -name: String
+  -price: int
+  -available: boolean
+  +setAvailable(a: boolean): void
+}
+class Order {
+  -id: int
+  -address: String
+  -deliveryFee: int
+  -placedAt: Instant
+  -status: OrderStatus
+  +total(): int
+  +moveTo(next: OrderStatus): void
+}
+class OrderItem <<record>> {
+  +item: MenuItem
+  +quantity: int
+  +unitPrice: int
+  +lineTotal(): int
+}
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  READY
+  PICKED_UP
+  DELIVERED
+  +canMoveTo(n: OrderStatus): boolean
+}
+class Payment {
+  -amount: int
+  -method: PaymentMethod
+  -status: PaymentStatus
+}
+class Rider {
+  -name: String
+  -online: boolean
+  +setOnline(online: boolean): void
+  +isAvailable(): boolean
+  +take(o: Order): void
+  +release(): void
+}
+Customer "1" *-- "1" Cart
+Cart "1" *-- "0..*" CartItem
+Restaurant "1" *-- "0..*" MenuItem
+CartItem --> MenuItem
+Order "1" *-- "1..*" OrderItem
+OrderItem --> MenuItem
+Order --> "1" Customer
+Order --> "1" Restaurant
+Order --> "1" Payment
+Order --> "0..1" Rider
+Order --> OrderStatus
+@enduml

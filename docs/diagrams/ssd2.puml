@@ -1,13 +1,15 @@
 @startuml
-skinparam dpi 140
+skinparam dpi 200
 skinparam monochrome true
-hide footbox
 skinparam shadowing false
+skinparam defaultFontName Inter
 skinparam defaultFontSize 13
+hide footbox
 title SSD: UC-02 Accept or Reject Order
 actor "Restaurant Manager" as M
 participant ":System" as S
 actor Rider
+participant "Payment Gateway" as G
 M -> S : viewOrder(orderId)
 activate S
 S --> M : order details
@@ -17,6 +19,10 @@ alt accept
   S --> M : status Accepted
 else reject
   M -> S : reject(orderId)
+  opt paid online
+    S -> G : refund(total)
+    G --> S : success or failure
+  end
   S --> M : status Rejected, refund result
 end
 deactivate S

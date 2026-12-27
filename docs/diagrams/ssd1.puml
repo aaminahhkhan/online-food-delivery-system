@@ -1,9 +1,10 @@
 @startuml
-skinparam dpi 140
+skinparam dpi 200
 skinparam monochrome true
-hide footbox
 skinparam shadowing false
+skinparam defaultFontName Inter
 skinparam defaultFontSize 13
+hide footbox
 title SSD: UC-01 Place Order
 actor Customer
 participant ":System" as S
@@ -12,14 +13,18 @@ Customer -> S : checkout()
 activate S
 S --> Customer : items, subtotal, fee, total
 Customer -> S : placeOrder(address, method)
-alt method = ONLINE
-  S -> G : charge(total)
-  G --> S : success or failure
-end
-alt order accepted by rules
-  S --> Customer : order number, status Placed
-else rule broken or payment failed
+alt rule broken
   S --> Customer : reason, cart kept
+else rules satisfied
+  opt method = ONLINE
+    S -> G : charge(total)
+    G --> S : success or failure
+  end
+  alt payment accepted
+    S --> Customer : order number, status Placed
+  else payment failed
+    S --> Customer : reason, cart kept
+  end
 end
 deactivate S
 @enduml

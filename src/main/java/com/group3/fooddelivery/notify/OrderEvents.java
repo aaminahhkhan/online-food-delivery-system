@@ -9,4 +9,5 @@ public class OrderEvents {
 
     public void subscribe(OrderListener listener) { listeners.add(listener); }
     public void publish(Order order) { listeners.forEach(l -> l.onStatusChanged(order)); }
+    public void publishAssignment(Order order) { listeners.forEach(l -> l.onRiderAssigned(order)); }
 }

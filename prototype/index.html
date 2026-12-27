@@ -15,17 +15,21 @@ small{color:#666} .done{color:#15803d;font-weight:600}
 <div class="s" id="cart"><h2>4. Cart</h2><p>Subtotal: Rs. <b id="sub">0</b><br>Delivery fee: Rs. 100<br>Total: Rs. <b id="tot">100</b></p><p><small id="msg">Minimum order is Rs. 300</small></p><button class="w" onclick="checkout()">Checkout</button><button class="w g" onclick="sum=0;show()">Empty cart</button><button class="w g" onclick="go('menu')">Add more</button></div>
 <div class="s" id="pay"><h2>5. Checkout</h2><input id="addr" placeholder="Delivery address"><select><option>Cash on delivery</option><option>Online payment (simulated)</option></select><p><small id="err"></small></p><button class="w" onclick="place()">Place order</button><button class="w g" onclick="go('cart')">Back</button></div>
 <div class="s" id="track"><h2>6. Track order #1</h2><div class="card">Status <b id="st">Placed</b></div><button class="w g" id="cancel" onclick="setSt('Cancelled')">Cancel order</button><button class="w" onclick="go('rate')">Rate (after delivery)</button><button class="w g" onclick="go('manager')">Demo: go to restaurant</button></div>
-<div class="s" id="manager"><h2>7. Restaurant orders</h2><div class="card"><div>Order #1<br><small>Answer within 10 minutes</small></div></div><button class="w" onclick="setSt('Accepted');go('rider')">Accept</button><button class="w g" onclick="setSt('Rejected');go('track')">Reject</button></div>
-<div class="s" id="rider"><h2>8. Rider</h2><div class="card">Delivery for order #1</div><button class="w" onclick="setSt('Picked up')">Picked up</button><button class="w" onclick="setSt('Delivered')">Delivered</button><p class="done" id="rs"></p><button class="w g" onclick="go('track')">Customer view</button></div>
+<div class="s" id="manager"><h2>7. Restaurant orders</h2><div class="card"><div>Order #1<br><small>Answer within 10 minutes</small></div></div><button class="w" onclick="setSt('Accepted')">Accept</button><button class="w g" onclick="setSt('Rejected');go('track')">Reject</button><button class="w" id="ready" onclick="setSt('Ready')">Mark food ready</button><p class="done" id="ms"></p><button class="w g" onclick="go('rider')">Demo: go to rider</button></div>
+<div class="s" id="rider"><h2>8. Rider</h2><div class="card">Availability <button class="g" id="av" onclick="avail()">Available</button></div><div class="card"><div>Delivery for order #1<br><small id="rq"></small></div></div><button class="w" id="ra" onclick="answer(true)">Accept delivery</button><button class="w g" id="rd" onclick="answer(false)">Decline</button><button class="w" id="pu" onclick="setSt('Picked up')">Picked up</button><button class="w" id="dl" onclick="setSt('Delivered')">Delivered</button><p class="done" id="rs"></p><button class="w g" onclick="go('track')">Customer view</button><button class="w g" onclick="go('manager')">Demo: go to restaurant</button></div>
 <div class="s" id="rate"><h2>9. Rate your order</h2><select><option>5 stars</option><option>4 stars</option><option>3 stars</option><option>2 stars</option><option>1 star</option></select><input placeholder="Comment (optional)"><button class="w" onclick="rated()">Submit</button><p class="done" id="rm"></p><button class="w g" onclick="go('home')">Home</button></div>
 <script>
-let sum=0,status='Placed';
+let sum=0,status='Placed',taken=null,online=true;
 const $=i=>document.getElementById(i);
 function go(i){document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id===i))}
 function show(){$('sub').textContent=sum;$('tot').textContent=sum+100;$('msg').textContent=sum<300?'Minimum order is Rs. 300':'Ready to check out'}
 function add(p){sum+=p;show()}
 function checkout(){if(sum<300){$('msg').textContent='Add more: minimum order is Rs. 300';return}go('pay')}
-function setSt(s){status=s;$('st').textContent=s;$('rs').textContent='Status: '+s;$('cancel').style.display=s==='Placed'?'block':'none';$('rm').textContent=''}
+function setSt(s){status=s;if(s==='Placed')taken=null;$('st').textContent=s;$('rs').textContent='Status: '+s;$('cancel').style.display=s==='Placed'?'block':'none';$('rm').textContent='';sync()}
+function sync(){const a=status==='Accepted'||status==='Ready',on=(i,b)=>{$(i).disabled=!b;$(i).style.opacity=b?1:.4};on('ready',status==='Accepted');$('ms').textContent='Status: '+status;on('ra',a&&taken===null&&online);on('rd',a&&taken===null&&online);on('pu',status==='Ready'&&taken===true);on('dl',status==='Picked up');$('av').textContent=online?'Available':'Offline';$('rq').textContent=!a?'':taken===true?'Accepted by you':taken===false?'Declined, offered to another rider':online?'New assignment':'You are offline'}
+function answer(b){taken=b;sync()}
+function avail(){online=!online;sync()}
 function place(){if(!$('addr').value.trim()){$('err').textContent='Enter a delivery address';return}setSt('Placed');go('track')}
 function rated(){$('rm').textContent=status==='Delivered'?'Thank you!':'You can rate only a delivered order'}
+sync();
 </script></body></html>

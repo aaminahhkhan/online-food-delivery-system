@@ -9,4 +9,7 @@ public class ConsoleNotifier implements OrderListener {
         System.out.println("  [notify " + order.getCustomer().getName() + "] order #"
                 + order.getId() + " is " + order.getStatus());
     }
+    @Override public void onRiderAssigned(Order order) {
+        System.out.println("  [notify " + order.getRider().getName() + "] you have order #" + order.getId());
+    }
 }
