@@ -2,6 +2,9 @@
 skinparam dpi 140
 skinparam monochrome true
 skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 45
 skinparam defaultFontSize 13
 title Design class diagram
 skinparam classAttributeIconSize 0
@@ -21,6 +24,12 @@ class Cart {
 class CartItem <<record>> {
   +item: MenuItem
   +quantity: int
+  +lineTotal(): int
+}
+class OrderItem <<record>> {
+  +item: MenuItem
+  +quantity: int
+  +unitPrice: int
   +lineTotal(): int
 }
 class Restaurant {
@@ -98,7 +107,8 @@ Customer "1" *-- "1" Cart
 Cart "1" *-- "0..*" CartItem
 Restaurant "1" *-- "0..*" MenuItem
 CartItem --> MenuItem
-Order "1" *-- "1..*" CartItem
+Order "1" *-left- "1..*" OrderItem
+OrderItem --> MenuItem
 Order --> "1" Customer
 Order --> "1" Restaurant
 Order --> "1" Payment
