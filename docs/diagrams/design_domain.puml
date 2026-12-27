@@ -52,6 +52,7 @@ class OrderItem <<record>> {
   +item: MenuItem
   +quantity: int
   +unitPrice: int
+  +{static} from(line: CartItem): OrderItem
   +lineTotal(): int
 }
 enum OrderStatus {

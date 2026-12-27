@@ -35,7 +35,7 @@ public class PlaceOrderServiceTest {
         assertTrue(d.repository.all().isEmpty());
         assertFalse(d.customer.getCart().isEmpty());
     }
-    @Test public void ut17_orderTotalIsSumOfLineTotalsPlusDeliveryFee() {
+    @Test public void ut19_orderTotalIsSumOfLineTotalsPlusDeliveryFee() {
         d.customer.getCart().add(d.restaurant, d.meal, 2);
         d.customer.getCart().add(d.restaurant, d.snack, 1);
         Order order = d.ordering.placeOrder(d.customer, "Hostel 2", PaymentMethod.ONLINE);
